@@ -13,7 +13,7 @@ This page describes how to build a Quattor/Aquilon configuration management syst
 - Configure the [Git repository](git) for the Template King.
 - Install and configure the [Apache web server](apache).
 - Configure the [AII server](aii).
-- Configure [syntax highlighting for pan language in Vim](vim).
+- Configure [syntax highlighting for pan](vim) language in Vim.
 
 ## Starting a Site with Quattor/Aquilon
 
