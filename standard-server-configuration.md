@@ -1,0 +1,569 @@
+# Standard Server Installation
+
+This document details a standard server installation of CentOS 7 on a Raspberry Pi 4.
+
+## Installation
+
+This will serve as the base installation for both the infrastructure server and the Aquilon server.
+
+### Write the OS Image to a Micro SD Card
+
+- Ensure that your main PC is connected to your local area network (LAN) via an Ethernet cable to the gigabit switch.
+- Insert the Micro SD card into your main PC.
+- Unmount the Micro SD card if it got automatically mounted and wipe its contents as follows:
+```bash
+# As 'root' user
+disk="mmcblk0"
+dd if=/dev/zero of=/dev/${disk} bs=1M status=progress
+```
+
+- Download the OS image and check its checksum:
+```bash
+mkdir -p ~/Documents/computing/software/rpi-images
+cd ~/Documents/computing/software/rpi-images
+url_prefix="http://mirror.wd6.net/centos-altarch/7.9.2009/isos/aarch64/images"
+wget ${url_prefix}/CentOS-Userland-7-aarch64-RaspberryPI-Minimal-4-2009-sda.raw.xz
+wget -O sums.sha256 ${url_prefix}/sha256sum.txt
+sed -i '/generic/d' sums.sha256
+sha256sum -c sums.sha256
+```
+
+- Write the OS image onto the SD card:
+```bash
+# As 'root' user
+disk="mmcblk0"
+xzcat CentOS-Userland-7-aarch64-RaspberryPI-Minimal-4-2009-sda.raw.xz | dd of=/dev/${disk} bs=1M status=progress
+```
+
+### Boot the OS Image for the First Time
+
+- Insert the micro SD into the Raspberry Pi.
+- Connect the Raspberry Pi to a monitor, a keyboard but __not__ the network.
+- Now connect the Pi to its power supply, it will power on and boot as soon as you do so.
+- When the Pi has booted, login with the username `root` and the password `centos`.
+- Now change the `root` user's password:
+```bash
+passwd
+```
+
+### Set the Date and Time
+
+- Set the date and time on the Raspberry Pi:
+```bash
+date -s "17 MAR 2023 12:00:00"
+```
+
+- Reset failed systemd units caused by the time change:
+```bash
+systemctl reset-failed
+```
+
+### Configure Networking and Connect to the Network
+
+- If you do not have a DHCP server on your LAN, configure networking on the Pi by typing the following (a non-persistent configuration is fine for now), otherwise you can skip this step:
+```bash
+# Use the correct IP address for the server that you are configuring
+if_name="eth0"
+ip_address="192.168.1.101"
+net_prefix="24"
+gw_address=${ip_address%.*}.1
+
+# Assign an IP address and a default route to the NIC
+ip addr add ${ip_address}/${net_prefix} brd + dev ${if_name}
+ip route add default via ${gw_address} dev ${if_name}
+```
+
+- Connect the Raspberry Pi to your local area network (LAN).
+- If you do have a DHCP server on your LAN and the Pi acquires an address from it, find the IP address in use and the default route and make sure they are the addresses you want to use:
+```bash
+ip addr
+ip route
+```
+
+- If the Pi aquired an IP address from the DHCP server and it is not the one you want to use, change it like so:
+```bash
+# Use the correct IP address for the server that you are configuring
+if_name="eth0"
+correct_ip_address="192.168.1.101"
+wrong_ip_address=$(ip -f inet a show dev ${if_name} | grep inet | awk {'print $2'} | cut -d '/' -f 1)
+net_prefix=$(ipcalc -p $(ip -f inet a show dev ${if_name} | grep inet | awk {'print $2'}) | sed 's/PREFIX=//')
+
+ip addr del ${wrong_ip_address}/${net_prefix} dev ${if_name}
+ip addr add ${correct_ip_address}/${net_prefix} brd + dev ${if_name}
+```
+
+- Logout of the console you used to change the password on the Raspberry Pi:
+```bash
+exit
+```
+
+- You can now disconnect the monitor and keyboard from the Pi if you wish.
+- Login to the Raspberry Pi as `root` from your main PC via SSH using the new password you set earlier:
+```bash
+# Use the correct IP address for the server that you are configuring
+ssh root@192.168.1.101
+```
+
+- Define some parameters that are required for the next steps (some are repeated from earlier as we are in a different session now):
+```bash
+# Server networking
+if_name="eth0"
+ip_address=$(ip -f inet a show dev ${if_name} | grep inet | awk {'print $2'} | cut -d '/' -f 1)
+net_address=$(ipcalc -n $(ip -f inet a show dev ${if_name} | grep inet | awk {'print $2'}) | sed 's/NETWORK=//')
+net_prefix=$(ipcalc -p $(ip -f inet a show dev ${if_name} | grep inet | awk {'print $2'}) | sed 's/PREFIX=//')
+subnet_mask=$(ipcalc -m $(ip -f inet a show dev eth0 | grep inet | awk {'print $2'}) | sed 's/NETMASK=//')
+gw_address=${ip_address%.*}.1
+brd_address=${ip_address%.*}.255
+
+# Domain name
+domain_name="example.net"
+
+# Network services
+dns_ip_address=${gw_address}
+ntp_ip_address=${gw_address}
+
+# Locale
+language="en_IE.UTF-8"
+kbrd_map="ie"
+time_zone="Europe/Dublin"
+```
+
+### Configure SELinux and Set the Locale
+
+- Stop enforcing SELinux now and keep it disabled on reboot:
+```bash
+setenforce 0
+cp -a /etc/selinux/config /etc/selinux/config.bak
+sed -i s/SELINUX=enforcing/SELINUX=disabled/g /etc/selinux/config
+```
+
+- Configure the locale, keymap and timezone:
+```bash
+localectl set-locale LANG=${language}
+localectl set-keymap $kbrd_map
+timedatectl set-timezone $time_zone
+```
+
+### Configure Networking on the Server
+
+- Configure the resolver:
+```bash
+cat << EOF > /etc/resolv.conf
+# Generated by Hand
+search ${domain_name}
+nameserver ${dns_ip_address}
+EOF
+
+```
+
+- Configure the network interface:
+```bash
+mac_address=$(ip link show ${if_name} | grep link/ether | awk {'print $2'})
+
+cat << EOF > /etc/sysconfig/network-scripts/ifcfg-${if_name}
+ONBOOT=yes
+NM_CONTROLLED='no'
+DEVICE=${if_name}
+TYPE=Ethernet
+HWADDR=${mac_address}
+BOOTPROTO=static
+IPADDR=${ip_address}
+PREFIX=${net_prefix}
+BROADCAST=${brd_address}
+RESOLV_MODS=no
+PEERDNS=no
+EOF
+
+echo "GATEWAY=${gw_address}" >> /etc/sysconfig/network
+```
+
+- Stop and disable NetworkManager then restart the network service:
+```bash
+systemctl stop NetworkManager.service
+systemctl disable NetworkManager.service
+systemctl status NetworkManager.service
+systemctl restart network.service
+systemctl status network.service
+```
+
+### Complete the Filesystem Layout
+
+- Expands the `/` partition to 10 GiB and use the remainder for the `/home` partition:
+```bash
+disk="mmcblk0"
+size=$(parted -s /dev/${disk} u MiB print | grep "Disk /" | cut -f3 -d' ' | tr -d 'MiB')
+parted /dev/${disk} u MiB mkpart primary 11018 $(((size-1)))
+growpart /dev/${disk} 3
+resize2fs /dev/${disk}p3
+mkfs.ext4 /dev/${disk}p4
+home_uuid=$(blkid -s UUID -o value /dev/${disk}p4)
+echo "UUID=${home_uuid}  /home ext4 defaults,noatime 0 0" >> /etc/fstab
+```
+
+### Configure SSH for the Root User
+
+- Create the required files and directories:
+```bash
+mkdir /${HOME}/.ssh
+chmod 700 /${HOME}/.ssh
+touch /${HOME}/.ssh/authorized_keys
+chmod 600 /${HOME}/.ssh/authorized_keys
+```
+
+- Upload your public SSH key to the server:
+```bash
+# From your main PC
+# Use the correct IP address for the server that you are configuring
+scp ~/.ssh/id_rsa.pub root@192.168.1.101:/root/id_rsa.pub
+```
+
+- Add your public SSH key to the `root` user's `authorized_keys` file:
+```bash
+cat /root/id_rsa.pub >> /root/.ssh/authorized_keys
+```
+
+### Configure the YUM Package Manager, the Core Software Repositories and Update the Installed Software
+
+- Disable the `fastestmirror` plugin:
+```bash
+sed -i '/^enabled/s/=.*$/=0/' /etc/yum/pluginconf.d/fastestmirror.conf
+```
+
+- Configure the YUM package manager:
+```bash
+mkdir /etc/yum.cfg.repos.d
+echo "clean_requirements_on_remove=1" >> /etc/yum.conf
+echo "pluginconfpath=/etc/yum/pluginconf.d" >> /etc/yum.conf
+echo "reposdir=/etc/yum.cfg.repos.d" >> /etc/yum.conf
+```
+
+- Configure the core software repositories:
+```bash
+cat << EOF > /etc/yum.cfg.repos.d/centos-7x-aarch64-os.repo
+[centos-7x-aarch64-os]
+name=centos-7x-aarch64-os
+baseurl=http://mirror.wd6.net/centos-altarch/7/os/aarch64/
+metadata_expire=7d
+enabled=1
+gpgcheck=0
+priority=50
+skip_if_unavailable=0
+EOF
+
+cat << EOF > /etc/yum.cfg.repos.d/centos-7x-aarch64-updates.repo
+[centos-7x-aarch64-updates]
+name=centos-7x-aarch64-updates
+baseurl=http://mirror.wd6.net/centos-altarch/7/updates/aarch64/
+metadata_expire=7d
+enabled=1
+gpgcheck=0
+priority=50
+skip_if_unavailable=0
+EOF
+
+cat << EOF > /etc/yum.cfg.repos.d/centos-7x-aarch64-kernel-generic.repo
+[centos-7x-aarch64-kernel-generic]
+name=centos-7x-aarch64-kernel-generic
+baseurl=http://mirror.wd6.net/centos-altarch/7/kernel/aarch64/kernel-generic/
+metadata_expire=7d
+enabled=1
+gpgcheck=0
+priority=50
+skip_if_unavailable=0
+EOF
+
+cat << EOF > /etc/yum.cfg.repos.d/centos-7x-aarch64-kernel-rpi2.repo
+[centos-7x-aarch64-kernel-rpi2]
+name=centos-7x-aarch64-kernel-rpi2
+baseurl=http://mirror.wd6.net/centos-altarch/7/kernel/aarch64/kernel-rpi2/
+metadata_expire=7d
+enabled=1
+gpgcheck=0
+priority=50
+skip_if_unavailable=0
+EOF
+
+```
+
+- Update the installed software:
+```bash
+yum clean all
+rm -rf /var/cache/yum
+yum -y update
+```
+
+- Configure the EPEL repository:
+```bash
+cat << EOF > /etc/yum.cfg.repos.d/epel-7-aarch64.repo
+[epel-7-aarch64]
+name=epel-7-aarch64
+baseurl=http://mirror.wd6.net/epel/7Server/aarch64/
+metadata_expire=7d
+enabled=1
+gpgcheck=0
+priority=50
+skip_if_unavailable=0
+EOF
+
+```
+
+- Install the epel-release package:
+```bash
+yum -y install epel-release
+```
+
+- Remove the python-perf package as it is for kernel 3.xx and the Pi runs kernel 5.4 on CentOS 7:
+```bash
+yum -y remove python-perf
+```
+
+- Install the vim and wget packages:
+```bash
+yum -y install vim wget
+```
+
+### Configure NTP and the Real-Time Clock
+
+- Remove the chronyd package and install the ntp and i2c-tools packages:
+```bash
+yum -y remove chrony
+yum -y install ntp i2c-tools
+```
+
+- Configure the NTP service:
+```bash
+cp -a /etc/ntp.conf /etc/ntp.conf.bak
+sed -i s/0.centos.pool.ntp.org/${ntp_ip_address}/g /etc/ntp.conf
+sed -i '/1.centos.pool.ntp.org/d' /etc/ntp.conf
+sed -i '/2.centos.pool.ntp.org/d' /etc/ntp.conf
+sed -i '/3.centos.pool.ntp.org/d' /etc/ntp.conf
+```
+
+- Enable and start the NTP service:
+```bash
+systemctl enable ntpd.service
+systemctl start ntpd.service
+```
+
+- Disable wifi and bluetooth at boot-time as they are not needed:
+```bash
+echo "dtoverlay=disable-wifi" >> /boot/config.txt
+echo "dtoverlay=disable-bt" >> /boot/config.txt
+```
+
+- Enable the real-time clock module at boot-time:
+```bash
+echo "dtparam=i2c_arm=on" >> /boot/config.txt
+echo "dtoverlay=i2c-rtc,pcf2127" >> /boot/config.txt
+```
+
+- Install a systemd unit file for the real-time clock:
+```bash
+cat << EOF > /lib/systemd/system/rtc.service
+[Unit]
+Description=rtc
+
+[Service]
+ExecStart=/sbin/hwclock -s
+ExecStop=/sbin/hwclock -w
+Type=oneshot
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+```
+
+- Enable the RTC service (it will be started on next reboot):
+```bash
+systemctl enable rtc.service
+```
+
+### Install and Configure IP Tables
+
+- Install the required package:
+```bash
+yum -y install iptables-services
+```
+
+- Configure the rules and policies:
+```bash
+cat << EOF > /etc/sysconfig/iptables
+# Generated by Hand on Fri Mar 17 12:30:00 2023
+*filter
+:INPUT DROP [0:0]
+:FORWARD DROP [0:0]
+:OUTPUT ACCEPT [0:0]
+-A INPUT -s ${net_address}/${net_prefix} -j ACCEPT
+-A INPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
+-A INPUT -i lo -j ACCEPT
+COMMIT
+# Completed on Fri Mar 17 12:30:01 2023
+EOF
+
+```
+
+- Activate the new firewall configuration:
+```bash
+systemctl stop firewalld.service
+systemctl disable firewalld.service
+systemctl mask firewalld.service
+systemctl status firewalld.service
+systemctl enable iptables.service
+systemctl start iptables.service
+systemctl status iptables.service
+```
+
+- Remove the previously-running firewall:
+```bash
+yum -y remove firewalld firewalld-filesystem python-firewall
+```
+
+### Configure the SSH Server
+
+- Install the patch package:
+```bash
+yum -y install patch
+```
+
+- Start a `vim` session, paste this patch into it and save it as `sshd_config.diff`:
+```patch
+--- /etc/ssh/sshd_config        2021-11-24 16:37:28.000000000 +0000
++++ /etc/ssh/sshd_config        2023-03-17 13:00:00.000000000 +0000
+@@ -14,7 +14,7 @@
+ # SELinux about this change.
+ # semanage port -a -t ssh_port_t -p tcp #PORTNUMBER
+ #
+-#Port 22
++Port 22
+ #AddressFamily any
+ #ListenAddress 0.0.0.0
+ #ListenAddress ::
+@@ -28,19 +28,18 @@
+ #RekeyLimit default none
+
+ # Logging
+-#SyslogFacility AUTH
+ SyslogFacility AUTHPRIV
+-#LogLevel INFO
++LogLevel VERBOSE
+
+ # Authentication:
+
+ #LoginGraceTime 2m
+-#PermitRootLogin yes
++PermitRootLogin without-password
+ #StrictModes yes
+ #MaxAuthTries 6
+ #MaxSessions 10
+
+-#PubkeyAuthentication yes
++PubkeyAuthentication yes
+
+ # The default is to check both .ssh/authorized_keys and .ssh/authorized_keys2
+ # but this is overridden so installations will only check .ssh/authorized_keys
+@@ -60,12 +59,10 @@
+ #IgnoreRhosts yes
+
+ # To disable tunneled clear text passwords, change to no here!
+-#PasswordAuthentication yes
+-#PermitEmptyPasswords no
+-PasswordAuthentication yes
++PasswordAuthentication no
++PermitEmptyPasswords no
+
+ # Change to no to disable s/key passwords
+-#ChallengeResponseAuthentication yes
+ ChallengeResponseAuthentication no
+
+ # Kerberos options
+@@ -77,7 +74,7 @@
+
+ # GSSAPI options
+ GSSAPIAuthentication yes
+-GSSAPICleanupCredentials no
++GSSAPICleanupCredentials yes
+ #GSSAPIStrictAcceptorCheck yes
+ #GSSAPIKeyExchange no
+ #GSSAPIEnablek5users no
+@@ -102,8 +99,8 @@
+ #X11DisplayOffset 10
+ #X11UseLocalhost yes
+ #PermitTTY yes
+-#PrintMotd yes
+-#PrintLastLog yes
++PrintMotd yes
++PrintLastLog yes
+ #TCPKeepAlive yes
+ #UseLogin no
+ #UsePrivilegeSeparation sandbox
+@@ -133,7 +130,8 @@
+
+ # Example of overriding settings on a per-user basis
+ #Match User anoncvs
+-#	X11Forwarding no
+ #	AllowTcpForwarding no
+ #	PermitTTY no
+ #	ForceCommand cvs server
++AllowGroups ssh root
++Protocol 2
+```
+
+- Backup the `/etc/ssh/sshd_config` file, apply the patch to it and restart the service:
+```bash
+cp -a /etc/ssh/sshd_config /etc/ssh/sshd_config.bak
+patch /etc/ssh/sshd_config < sshd_config.diff
+systemctl restart sshd.service
+```
+
+- Create the `ssh` group:
+```bash
+groupadd --gid 2001 ssh
+```
+
+### Reboot the Raspberry Pi
+
+- Reboot the system to use the newer kernel and the real-time clock:
+```bash
+shutdown -r now
+```
+
+### Set the Time on the Real-Time Clock
+
+- Login to the Raspberry Pi as `root` from your main PC via SSH using your key:
+```bash
+# Use the correct IP address for the server that you are configuring
+ssh -i ~/.ssh/id_rsa root@192.168.1.101
+```
+
+- Define some of parameters again, as they will not have persisted from earlier:
+```bash
+ntp_ip_address=$(egrep -m 1 ^server /etc/ntp.conf | awk {'print $2'})
+```
+
+- Check if the Raspberry Pi has set the system clock from the real-time clock or the NTP server:
+```bash
+date
+```
+
+- If the date is not correct, set the date and time on the Pi again:
+```bash
+date -s "17 MAR 2023 13:00:00"
+```
+
+- Synchronise the system clock with the NTP service:
+```bash
+ntpdate -u ${ntp_ip_address}
+```
+
+- Synchronise the hardware clock with the system clock, this will set the correct time on th RTC module:
+```bash
+hwclock -w
+```
+
+### Install Standard System Tools
+
+```bash
+yum -y install atop bind-utils blktrace colordiff dmidecode dstat edac-utils hdparm htop iftop iotop jq moreutils \
+nmap pciutils powertop screen sdparm smartmontools strace sysfsutils sysstat whois usbutils yum-utils
+```
