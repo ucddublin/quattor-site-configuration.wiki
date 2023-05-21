@@ -148,7 +148,7 @@ Note that, by design, a principal cannot have both a password and a keytab in Ke
 
 ### Adding a Subsequent User
 
-This process is described on the [users](aquilon/users) wiki page for aquilon.
+This process is described on the [users](users) wiki page for aquilon.
 
 ### References
 [1] Correct ownership and mode for [Kerberos keytab](https://github.com/quattor/aquilon/issues/33#issuecomment-200751626)
