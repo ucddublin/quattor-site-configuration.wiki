@@ -52,9 +52,9 @@ yum -y install crudini gcc git git-daemon knc ksh libxml2 libxslt libyaml-devel 
 
 - Core python packages:
 ```bash
-yum -y install ipython python-attrs python-cdb python-cheetah python-dateutil python-dateutil python-ipaddr \
-python-ipaddress python-lxml python-mako python-setuptools python-six python2-devel python2-incremental \
-python2-jsonschema python2-pydot PyYAML
+yum -y install ipython python-attrs python-cdb python-cheetah python-dateutil python-dateutil \
+python-ipaddr python-ipaddress python-lxml python-mako python-setuptools python-six python2-devel \
+python2-incremental python2-jsonschema python2-pydot PyYAML
 ```
 
 - Docbook packages:
@@ -69,8 +69,8 @@ yum -y install protobuf protobuf-compiler protobuf-python
 
 - Python packages for Aquilon:
 ```bash
-yum -y install python-characteristic python-service-identity python2-Automat python2-constantly python2-hyperlink \
-python2-sqlalchemy python2-twisted
+yum -y install python-characteristic python-service-identity python2-Automat python2-constantly \
+python2-hyperlink python2-sqlalchemy python2-twisted
 ```
 
 - Quattor and service-related packages:
@@ -215,7 +215,7 @@ cat id_rsa.pub >> /home/aquilon/.ssh/authorized_keys
 - Create the required directories:
 ```bash
 # As 'root' user
-for dir in /var/log/aquilon /var/run/aquilon /var/spool/keytabs /var/quattor{,/domains,/logs,/templates} /etc/aqd
+for dir in /etc/aqd /var/log/aquilon /var/run/aquilon /var/spool/keytabs /var/quattor{,/domains,/logs,/templates}
 do
     mkdir -vp $dir && chown -v aquilon:aquilon $dir
 done

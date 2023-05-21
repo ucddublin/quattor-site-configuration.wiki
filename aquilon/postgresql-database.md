@@ -20,7 +20,8 @@ yum -y update
 - Install the PostgreSQL and other packages:
 ```bash
 # As 'root' user
-yum -y install postgresql12 postgresql12-libs postgresql12-server postgresql12-devel postgresql12-contrib python2-psycopg2
+yum -y install postgresql12 postgresql12-libs postgresql12-server postgresql12-devel postgresql12-contrib \
+python2-psycopg2
 ```
 
 - Lock the version of PostgreSQL DBMS packages:
@@ -109,7 +110,7 @@ postgresql-12-setup initdb
 ```bash
 # As 'root' user
 cp -a /var/lib/pgsql/12/data/pg_hba.conf /var/lib/pgsql/12/data/pg_hba.conf.bak
-echo "host    aquilon         aquilon         ${aq_ip_address}/32       password" >> /var/lib/pgsql/12/data/pg_hba.conf
+echo "host aquilon aquilon ${aq_ip_address}/32 password" >> /var/lib/pgsql/12/data/pg_hba.conf
 ```
 
 - Backup and change the main configuration file `/var/lib/pgsql/12/data/postgresql.conf` to define the IP address and port number the database listens on:
