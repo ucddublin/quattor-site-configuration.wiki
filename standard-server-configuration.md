@@ -111,7 +111,7 @@ if_name="eth0"
 ip_address=$(ip -f inet a show dev ${if_name} | grep inet | awk {'print $2'} | cut -d '/' -f 1)
 net_address=$(ipcalc -n $(ip -f inet a show dev ${if_name} | grep inet | awk {'print $2'}) | sed 's/NETWORK=//')
 net_prefix=$(ipcalc -p $(ip -f inet a show dev ${if_name} | grep inet | awk {'print $2'}) | sed 's/PREFIX=//')
-subnet_mask=$(ipcalc -m $(ip -f inet a show dev eth0 | grep inet | awk {'print $2'}) | sed 's/NETMASK=//')
+subnet_mask=$(ipcalc -m $(ip -f inet a show dev ${if_name} | grep inet | awk {'print $2'}) | sed 's/NETMASK=//')
 gw_address=${ip_address%.*}.1
 brd_address=${ip_address%.*}.255
 

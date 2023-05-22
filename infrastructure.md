@@ -34,7 +34,7 @@ dns_ip_address=$(ip -f inet a show dev ${if_name} | grep inet | awk {'print $2'}
 dns_mac_address=$(ip link show ${if_name} | grep link/ether | awk {'print $2'})
 net_address=$(ipcalc -n $(ip -f inet a show dev ${if_name} | grep inet | awk {'print $2'}) | sed 's/NETWORK=//')
 net_prefix=$(ipcalc -p $(ip -f inet a show dev ${if_name} | grep inet | awk {'print $2'}) | sed 's/PREFIX=//')
-subnet_mask=$(ipcalc -m $(ip -f inet a show dev eth0 | grep inet | awk {'print $2'}) | sed 's/NETMASK=//')
+subnet_mask=$(ipcalc -m $(ip -f inet a show dev ${if_name} | grep inet | awk {'print $2'}) | sed 's/NETMASK=//')
 gw_address=${net_address%.*}.1
 
 # Aquilon server (use the correct IP and MAC addresses)
