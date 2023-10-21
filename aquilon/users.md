@@ -60,10 +60,11 @@ patch /etc/default/useradd < useradd.diff
 # Define the 'kay' user
 user="kay"
 user_name="Kay McNulty"
+id=1000
 
 # Create the 'kay' user account
-groupadd --gid 1000 $user
-useradd --uid 1000 -g $user --comment "${user_name}" $user
+groupadd --gid $id $user
+useradd --uid $id -g $user --comment "${user_name}" $user
 usermod -a -G ssh $user
 
 # Change the mode on the user's home directory so that the broker can create files in it
@@ -124,9 +125,10 @@ su -l aquilon
 # Define the 'kay' user (again, as we have switched users)
 user="kay"
 user_name="Kay McNulty"
+id=1000
 
 # Add the 'kay' user to the Aquilon configuration data base
-aq add_user --user $user --uid 1000 --gid 1000 --home_directory /var/quattor/templates/$user --full_name "${user_name}"
+aq add_user --user $user --uid $id --gid $id --home_directory /var/quattor/templates/$user --full_name "${user_name}"
 
 # Logout to return to the 'root' user
 exit
