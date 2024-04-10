@@ -40,9 +40,19 @@ xzcat RockyRpi_8.8.img.xz | dd of=/dev/${disk} bs=1M status=progress
 - Connect the Raspberry Pi to a monitor, a keyboard but __not__ the network.
 - Now connect the Pi to its power supply, it will power on and boot as soon as you do so.
 - When the Pi has booted, login with the username `rocky` and the password `rockylinux`.
-- Now change the `root` user's password:
+- Now switch user to `root` with sudo and the `rocklinux` password then change the `root` user's password:
 ```bash
+sudo -i
 passwd
+```
+- Logout as the `root` user and again as the `rocky` user:
+```bash
+exit
+exit
+```
+- Login this time as the `root` user and delete the `rocky` user:
+```bash
+userdel -r rocky
 ```
 
 ### Set the Date and Time
