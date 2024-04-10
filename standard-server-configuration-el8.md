@@ -1,6 +1,6 @@
 # Standard Server Installation
 
-This document details a standard server installation of CentOS 7 on a Raspberry Pi 4.
+This document details a standard server installation of Rocky Linux 8 on a Raspberry Pi 4.
 
 ## Installation
 
@@ -21,18 +21,17 @@ dd if=/dev/zero of=/dev/${disk} bs=1M status=progress
 ```bash
 mkdir -p ~/Documents/computing/software/rpi-images
 cd ~/Documents/computing/software/rpi-images
-url_prefix="http://mirror.wd6.net/centos-altarch/7.9.2009/isos/aarch64/images"
-wget ${url_prefix}/CentOS-Userland-7-aarch64-RaspberryPI-Minimal-4-2009-sda.raw.xz
-wget -O sums.sha256 ${url_prefix}/sha256sum.txt
-sed -i '/generic/d' sums.sha256
-sha256sum -c sums.sha256
+url_prefix="https://dl.rockylinux.org/pub/sig/8/altarch/aarch64/images"
+wget ${url_prefix}/RockyRpi_8.8.img.xz
+wget ${url_prefix}/RockyRpi_8.8.img.xz.sha256sum
+sha256sum -c RockyRpi_8.8.img.xz.sha256sum
 ```
 
 - Write the OS image onto the SD card:
 ```bash
 # As 'root' user
 disk="mmcblk0"
-xzcat CentOS-Userland-7-aarch64-RaspberryPI-Minimal-4-2009-sda.raw.xz | dd of=/dev/${disk} bs=1M status=progress
+xzcat RockyRpi_8.8.img.xz | dd of=/dev/${disk} bs=1M status=progress
 ```
 
 ### Boot the OS Image for the First Time
@@ -40,7 +39,7 @@ xzcat CentOS-Userland-7-aarch64-RaspberryPI-Minimal-4-2009-sda.raw.xz | dd of=/d
 - Insert the micro SD into the Raspberry Pi.
 - Connect the Raspberry Pi to a monitor, a keyboard but __not__ the network.
 - Now connect the Pi to its power supply, it will power on and boot as soon as you do so.
-- When the Pi has booted, login with the username `root` and the password `centos`.
+- When the Pi has booted, login with the username `rocky` and the password `rockylinux`.
 - Now change the `root` user's password:
 ```bash
 passwd
