@@ -318,7 +318,7 @@ dnf -y update
 cat << EOF > /etc/yum.site.repos.d/epel-8-aarch64.repo
 [epel-8-aarch64]
 name=epel-8-aarch64
-baseurl=http://repos.fithis.uk/software/epel/8/Everything/aarch64/
+baseurl=http://mirror.in2p3.fr/pub/linux/epel/8/Everything/aarch64/
 #metadata_expire=7d
 enabled=1
 gpgcheck=1
@@ -330,7 +330,7 @@ EOF
 cat << EOF > /etc/yum.site.repos.d/epel-modular-8-aarch64.repo
 [epel-modular-8-aarch64]
 name=epel-modular-8-aarch64
-baseurl=http://repos.fithis.uk/software/epel/8/Modular/aarch64/
+baseurl=http://mirror.in2p3.fr/pub/linux/epel/8/Modular/aarch64/
 #metadata_expire=7d
 enabled=0
 gpgcheck=1
