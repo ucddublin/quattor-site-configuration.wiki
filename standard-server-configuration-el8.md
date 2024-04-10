@@ -233,11 +233,6 @@ cat /root/id_rsa.pub >> /root/.ssh/authorized_keys
 
 ### Configure the YUM Package Manager, the Core Software Repositories and Update the Installed Software
 
-- Disable the `fastestmirror` plugin:
-```bash
-sed -i '/^enabled/s/=.*$/=0/' /etc/yum/pluginconf.d/fastestmirror.conf
-```
-
 - Configure the YUM package manager:
 ```bash
 mkdir /etc/yum.cfg.repos.d
