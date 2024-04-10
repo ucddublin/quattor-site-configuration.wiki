@@ -236,9 +236,11 @@ cat /root/id_rsa.pub >> /root/.ssh/authorized_keys
 - Configure the YUM package manager:
 ```bash
 mkdir /etc/yum.cfg.repos.d
-echo "clean_requirements_on_remove=1" >> /etc/yum.conf
+echo "clean_requirements_on_remove=True" >> /etc/yum.conf
 echo "pluginconfpath=/etc/yum/pluginconf.d" >> /etc/yum.conf
-echo "reposdir=/etc/yum.cfg.repos.d" >> /etc/yum.conf
+echo "reposdir=/etc/yum.site.repos.d" >> /etc/yum.conf
+echo "obsoletes=True" >> /etc/yum.conf
+echo "deltarpm=False" >> /etc/yum.conf
 ```
 
 - Configure the core software repositories:
