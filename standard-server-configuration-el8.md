@@ -235,7 +235,7 @@ cat /root/id_rsa.pub >> /root/.ssh/authorized_keys
 
 - Configure the YUM package manager:
 ```bash
-mkdir /etc/yum.cfg.repos.d
+mkdir /etc/yum.site.repos.d
 echo "clean_requirements_on_remove=True" >> /etc/yum.conf
 echo "pluginconfpath=/etc/yum/pluginconf.d" >> /etc/yum.conf
 echo "reposdir=/etc/yum.site.repos.d" >> /etc/yum.conf
@@ -245,72 +245,99 @@ echo "deltarpm=False" >> /etc/yum.conf
 
 - Configure the core software repositories:
 ```bash
-cat << EOF > /etc/yum.cfg.repos.d/centos-7x-aarch64-os.repo
-[centos-7x-aarch64-os]
-name=centos-7x-aarch64-os
-baseurl=http://mirror.wd6.net/centos-altarch/7/os/aarch64/
-metadata_expire=7d
+cat << EOF > /etc/yum.site.repos.d/rocky-8x-aarch64-AppStream.repo
+[rocky-8x-aarch64-AppStream]
+name=rocky-8x-aarch64-AppStream
+baseurl=http://mirror.in2p3.fr/pub/linux/rocky/8/AppStream/aarch64/os/
+#metadata_expire=7d
 enabled=1
-gpgcheck=0
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-rockyofficial
 priority=50
 skip_if_unavailable=0
 EOF
 
-cat << EOF > /etc/yum.cfg.repos.d/centos-7x-aarch64-updates.repo
-[centos-7x-aarch64-updates]
-name=centos-7x-aarch64-updates
-baseurl=http://mirror.wd6.net/centos-altarch/7/updates/aarch64/
-metadata_expire=7d
+cat << EOF > /etc/yum.site.repos.d/rocky-8x-aarch64-BaseOS.repo
+[rocky-8x-aarch64-BaseOS]
+name=rocky-8x-aarch64-BaseOS
+baseurl=http://mirror.in2p3.fr/pub/linux/rocky/8/BaseOS/aarch64/os/
+#metadata_expire=7d
 enabled=1
-gpgcheck=0
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-rockyofficial
 priority=50
 skip_if_unavailable=0
 EOF
 
-cat << EOF > /etc/yum.cfg.repos.d/centos-7x-aarch64-kernel-generic.repo
-[centos-7x-aarch64-kernel-generic]
-name=centos-7x-aarch64-kernel-generic
-baseurl=http://mirror.wd6.net/centos-altarch/7/kernel/aarch64/kernel-generic/
-metadata_expire=7d
+cat << EOF > /etc/yum.site.repos.d/rocky-8x-aarch64-extras.repo
+[rocky-8x-aarch64-extras]
+name=rocky-8x-aarch64-extras
+baseurl=http://mirror.in2p3.fr/pub/linux/rocky/8/extras/aarch64/os/
+#metadata_expire=7d
 enabled=1
-gpgcheck=0
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-rockyofficial
 priority=50
 skip_if_unavailable=0
 EOF
 
-cat << EOF > /etc/yum.cfg.repos.d/centos-7x-aarch64-kernel-rpi2.repo
-[centos-7x-aarch64-kernel-rpi2]
-name=centos-7x-aarch64-kernel-rpi2
-baseurl=http://mirror.wd6.net/centos-altarch/7/kernel/aarch64/kernel-rpi2/
-metadata_expire=7d
+cat << EOF > /etc/yum.site.repos.d/rocky-8x-aarch64-PowerTools.repo
+[rocky-8x-aarch64-PowerTools]
+name=rocky-8x-aarch64-PowerTools
+baseurl=http://mirror.in2p3.fr/pub/linux/rocky/8/PowerTools/aarch64/os/
+#metadata_expire=7d
 enabled=1
-gpgcheck=0
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-rockyofficial
 priority=50
 skip_if_unavailable=0
 EOF
 
+cat << EOF > /etc/yum.site.repos.d/rocky-8x-aarch64-Rocky-SIG-AltArch-RPi.repo
+[rocky-8x-aarch64-Rocky-SIG-AltArch-RPi]
+name=rocky-8x-aarch64-Rocky-SIG-AltArch-RPi
+baseurl=http://dl.rockylinux.org/pub/sig/8/altarch/aarch64/altarch-rockyrpi/
+#metadata_expire=7d
+enabled=1
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-SIG-AltArch
+priority=40
+skip_if_unavailable=0
+EOF
 ```
 
 - Update the installed software:
 ```bash
-yum clean all
-rm -rf /var/cache/yum
-yum -y update
+dnf clean all
+rm -rf /var/cache/dnf
+dnf -y update
 ```
 
 - Configure the EPEL repository:
 ```bash
-cat << EOF > /etc/yum.cfg.repos.d/epel-7-aarch64.repo
-[epel-7-aarch64]
-name=epel-7-aarch64
-baseurl=http://mirror.wd6.net/epel/7Server/aarch64/
-metadata_expire=7d
+cat << EOF > /etc/yum.site.repos.d/epel-8-aarch64.repo
+[epel-8-aarch64]
+name=epel-8-aarch64
+baseurl=http://repos.fithis.uk/software/epel/8/Everything/aarch64/
+#metadata_expire=7d
 enabled=1
-gpgcheck=0
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-EPEL-8
 priority=50
 skip_if_unavailable=0
 EOF
 
+cat << EOF > /etc/yum.site.repos.d/epel-modular-8-aarch64.repo
+[epel-modular-8-aarch64]
+name=epel-modular-8-aarch64
+baseurl=http://repos.fithis.uk/software/epel/8/Modular/aarch64/
+#metadata_expire=7d
+enabled=0
+gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-EPEL-8
+priority=50
+skip_if_unavailable=0
+EOF
 ```
 
 - Install the epel-release package:
