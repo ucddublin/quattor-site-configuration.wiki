@@ -41,7 +41,7 @@ In summary, the following network settings are used:
 | Quattor/Aquilon serve           | 192.168.1.102   | aquilon.example.net |                                   |
 
 ## Standard Server Configuration
-Both systems are first installed and configured according to a [standard server configuration](standard-server-configuration) before being transformed into their specific system.
+Both systems are first installed and configured according to a [standard server configuration](standard-server-configuration-el7) before being transformed into their specific system.
 
 ## Specific Systems
 - [Infrastructure Server](infrastructure) - A simple, organisational/institutional infrastructure server.

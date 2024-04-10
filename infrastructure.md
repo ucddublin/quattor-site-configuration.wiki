@@ -7,7 +7,7 @@
 
 ## Installation of the Infrastructure Server
 
-- Install CentOS 7 on the server and prepare it according to the instructions for a [standard server configuration](standard-server-configuration).
+- Install CentOS 7 on the server and prepare it according to the instructions for a [standard server configuration](standard-server-configuration-el7).
 - NOTE: You will need to be using an existing DNS server until you reach the `configure the resolver` stage.
 - Define some parameters again, in case they have not persisted from earlier:
 ```bash

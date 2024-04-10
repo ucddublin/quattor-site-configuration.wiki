@@ -4,7 +4,7 @@ This page describes how to build a Quattor/Aquilon configuration management syst
 
 ## Installation of the Quattor/Aquilon Configuration Management System
 
-- Install and configure CentOS 7 on the Raspberry Pi according to the [standard server configuration](standard-server-configuration).
+- Install and configure CentOS 7 on the Raspberry Pi according to the [standard server configuration](standard-server-configuration-el7).
 - Install the main [repositories and software](repositories-and-software) for the Quattor/Aquilon system.
 - Install and configure the stand-alone [Kerberos service](kerberos).
 - Install and configure the [PostgreSQL database](postgresql-database).
