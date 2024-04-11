@@ -475,8 +475,8 @@ dnf -y install patch
 
 - Start a `vim` session, paste this patch into it and save it as `sshd_config.diff`:
 ```patch
---- /etc/ssh/sshd_config        2021-11-24 16:37:28.000000000 +0000
-+++ /etc/ssh/sshd_config        2024-03-17 13:00:00.000000000 +0000
+--- /etc/ssh/sshd_config        2024-01-30 17:05:32.000000000 +0000
++++ /etc/ssh/sshd_config        2024-04-11 20:28:00.567799740 +0100
 @@ -14,7 +14,7 @@
  # SELinux about this change.
  # semanage port -a -t ssh_port_t -p tcp #PORTNUMBER
@@ -486,46 +486,46 @@ dnf -y install patch
  #AddressFamily any
  #ListenAddress 0.0.0.0
  #ListenAddress ::
-@@ -28,19 +28,18 @@
- #RekeyLimit default none
-
+@@ -33,19 +33,18 @@
+ # Please, check manual pages for update-crypto-policies(8) and sshd_config(5).
+ 
  # Logging
 -#SyslogFacility AUTH
  SyslogFacility AUTHPRIV
 -#LogLevel INFO
 +LogLevel VERBOSE
-
+ 
  # Authentication:
-
+ 
  #LoginGraceTime 2m
--#PermitRootLogin yes
+-PermitRootLogin yes
 +PermitRootLogin without-password
  #StrictModes yes
  #MaxAuthTries 6
  #MaxSessions 10
-
+ 
 -#PubkeyAuthentication yes
 +PubkeyAuthentication yes
-
+ 
  # The default is to check both .ssh/authorized_keys and .ssh/authorized_keys2
  # but this is overridden so installations will only check .ssh/authorized_keys
-@@ -60,12 +59,10 @@
+@@ -65,12 +64,10 @@
  #IgnoreRhosts yes
-
+ 
  # To disable tunneled clear text passwords, change to no here!
 -#PasswordAuthentication yes
 -#PermitEmptyPasswords no
 -PasswordAuthentication yes
 +PasswordAuthentication no
 +PermitEmptyPasswords no
-
+ 
  # Change to no to disable s/key passwords
 -#ChallengeResponseAuthentication yes
  ChallengeResponseAuthentication no
-
+ 
  # Kerberos options
-@@ -77,7 +74,7 @@
-
+@@ -82,7 +79,7 @@
+ 
  # GSSAPI options
  GSSAPIAuthentication yes
 -GSSAPICleanupCredentials no
@@ -533,25 +533,26 @@ dnf -y install patch
  #GSSAPIStrictAcceptorCheck yes
  #GSSAPIKeyExchange no
  #GSSAPIEnablek5users no
-@@ -102,8 +99,8 @@
- #X11DisplayOffset 10
- #X11UseLocalhost yes
- #PermitTTY yes
--#PrintMotd yes
--#PrintLastLog yes
+@@ -110,9 +107,9 @@
+ 
+ # It is recommended to use pam_motd in /etc/pam.d/sshd instead of PrintMotd,
+ # as it is more configurable and versatile than the built-in version.
+-PrintMotd no
 +PrintMotd yes
+ 
+-#PrintLastLog yes
 +PrintLastLog yes
  #TCPKeepAlive yes
- #UseLogin no
- #UsePrivilegeSeparation sandbox
-@@ -133,7 +130,8 @@
-
+ #PermitUserEnvironment no
+ #Compression delayed
+@@ -139,7 +136,8 @@
+ 
  # Example of overriding settings on a per-user basis
  #Match User anoncvs
--#	X11Forwarding no
- #	AllowTcpForwarding no
- #	PermitTTY no
- #	ForceCommand cvs server
+-#      X11Forwarding no
+ #      AllowTcpForwarding no
+ #      PermitTTY no
+ #      ForceCommand cvs server
 +AllowGroups ssh root
 +Protocol 2
 ```
