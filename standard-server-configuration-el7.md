@@ -440,44 +440,44 @@ yum -y install patch
  #ListenAddress ::
 @@ -28,19 +28,18 @@
  #RekeyLimit default none
-
+ 
  # Logging
 -#SyslogFacility AUTH
  SyslogFacility AUTHPRIV
 -#LogLevel INFO
 +LogLevel VERBOSE
-
+ 
  # Authentication:
-
+ 
  #LoginGraceTime 2m
 -#PermitRootLogin yes
 +PermitRootLogin without-password
  #StrictModes yes
  #MaxAuthTries 6
  #MaxSessions 10
-
+ 
 -#PubkeyAuthentication yes
 +PubkeyAuthentication yes
-
+ 
  # The default is to check both .ssh/authorized_keys and .ssh/authorized_keys2
  # but this is overridden so installations will only check .ssh/authorized_keys
 @@ -60,12 +59,10 @@
  #IgnoreRhosts yes
-
+ 
  # To disable tunneled clear text passwords, change to no here!
 -#PasswordAuthentication yes
 -#PermitEmptyPasswords no
 -PasswordAuthentication yes
 +PasswordAuthentication no
 +PermitEmptyPasswords no
-
+ 
  # Change to no to disable s/key passwords
 -#ChallengeResponseAuthentication yes
  ChallengeResponseAuthentication no
-
+ 
  # Kerberos options
 @@ -77,7 +74,7 @@
-
+ 
  # GSSAPI options
  GSSAPIAuthentication yes
 -GSSAPICleanupCredentials no
@@ -497,7 +497,7 @@ yum -y install patch
  #UseLogin no
  #UsePrivilegeSeparation sandbox
 @@ -133,7 +130,8 @@
-
+ 
  # Example of overriding settings on a per-user basis
  #Match User anoncvs
 -#	X11Forwarding no
