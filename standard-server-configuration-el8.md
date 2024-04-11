@@ -377,10 +377,11 @@ dnf -y install wget
 - Configure the chronyd service:
 ```bash
 cp -a /etc/chrony.conf /etc/chrony.conf.bak
-sed -i s/0.centos.pool.ntp.org/${ntp_ip_address}/g /etc/chrony.conf
-sed -i '/1.centos.pool.ntp.org/d' /etc/chrony.conf
-sed -i '/2.centos.pool.ntp.org/d' /etc/chrony.conf
-sed -i '/3.centos.pool.ntp.org/d' /etc/chrony.conf
+sed -i "s/pool 2.rocky.pool.ntp.org/server ${ntp_ip_address}/g" /etc/chrony.conf
+sed -i '/^server/a server 0.ie.pool.ntp.org iburst' /etc/chrony.conf
+sed -i '/^server 0/a server 1.ie.pool.ntp.org iburst' /etc/chrony.conf
+sed -i '/^server 1/a server 2.ie.pool.ntp.org iburst' /etc/chrony.conf
+sed -i '/^server 2/a server 3.ie.pool.ntp.org iburst' /etc/chrony.conf
 ```
 
 - Restart the chronyd service:
