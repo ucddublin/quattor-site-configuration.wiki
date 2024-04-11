@@ -357,7 +357,7 @@ echo "dtparam=i2c_arm=on" >> /boot/config.txt
 echo "dtoverlay=i2c-rtc,pcf2127" >> /boot/config.txt
 ```
 
-- Install a systemd unit file for the real-time clock:
+- Install a systemd unit file to synchronise the system clock with the real-time clock module at boot time:
 ```bash
 cat << EOF > /lib/systemd/system/rtc.service
 [Unit]
@@ -371,7 +371,6 @@ Type=oneshot
 [Install]
 WantedBy=multi-user.target
 EOF
-
 ```
 
 - Enable the RTC service (it will be started on next reboot):
