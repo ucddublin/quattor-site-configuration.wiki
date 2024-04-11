@@ -476,7 +476,7 @@ dnf -y install patch
 - Start a `vim` session, paste this patch into it and save it as `sshd_config.diff`:
 ```patch
 --- /etc/ssh/sshd_config        2024-01-30 17:05:32.000000000 +0000
-+++ /etc/ssh/sshd_config        2024-04-11 20:28:00.567799740 +0100
++++ /etc/ssh/sshd_config        2024-04-11 20:58:38.283025465 +0100
 @@ -14,7 +14,7 @@
  # SELinux about this change.
  # semanage port -a -t ssh_port_t -p tcp #PORTNUMBER
@@ -549,17 +549,18 @@ dnf -y install patch
  
  # Example of overriding settings on a per-user basis
  #Match User anoncvs
--#      X11Forwarding no
- #      AllowTcpForwarding no
- #      PermitTTY no
- #      ForceCommand cvs server
+-#    X11Forwarding no
+ #    AllowTcpForwarding no
+ #    PermitTTY no
+ #    ForceCommand cvs server
 +AllowGroups ssh root
 +Protocol 2
 ```
 
-- Backup the `/etc/ssh/sshd_config` file, apply the patch to it and restart the service:
+- Backup the `/etc/ssh/sshd_config` file, remove the tab characters (as this can cause patching to fail), apply the patch to the file and restart the service:
 ```bash
 cp -a /etc/ssh/sshd_config /etc/ssh/sshd_config.bak
+sed -i 's/\t/    /g' /etc/ssh/sshd_config
 patch /etc/ssh/sshd_config < sshd_config.diff
 systemctl restart sshd.service
 ```
