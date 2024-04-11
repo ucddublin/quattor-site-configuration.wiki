@@ -202,7 +202,6 @@ systemctl stop NetworkManager.service
 systemctl disable NetworkManager.service
 systemctl enable network.service
 systemctl start network.service
-systemctl status network.service
 ```
 
 ### Complete the Filesystem Layout
@@ -456,10 +455,8 @@ EOF
 systemctl stop firewalld.service
 systemctl disable firewalld.service
 systemctl mask firewalld.service
-systemctl status firewalld.service
 systemctl enable iptables.service
 systemctl start iptables.service
-systemctl status iptables.service
 ```
 
 - Remove the previously-running firewall:
