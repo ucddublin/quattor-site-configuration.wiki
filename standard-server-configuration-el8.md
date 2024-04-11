@@ -115,7 +115,7 @@ ssh root@192.168.1.101
 
 - Install some prerequisite packages:
 ```bash
-dnf install ipcalc
+dnf -y install ipcalc
 ```
 
 - Define some parameters that are required for the next steps (some are repeated from earlier as we are in a different session now):
@@ -162,7 +162,7 @@ timedatectl set-timezone $time_zone
 
 - Install some prerequisite packages:
 ```bash
-dnf install network-scripts
+dnf -y install network-scripts
 ```
 
 - Configure the resolver:
