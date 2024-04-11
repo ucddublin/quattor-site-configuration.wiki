@@ -575,39 +575,6 @@ groupadd --gid 2001 ssh
 shutdown -r now
 ```
 
-### Set the Time on the Real-Time Clock
-
-- Login to the Raspberry Pi as `root` from your main PC via SSH using your key:
-```bash
-# Use the correct IP address for the server that you are configuring
-ssh -i ~/.ssh/id_rsa root@192.168.1.101
-```
-
-- Define some of parameters again, as they will not have persisted from earlier:
-```bash
-ntp_ip_address=$(egrep -m 1 ^server /etc/chrony.conf | awk {'print $2'})
-```
-
-- Check if the Raspberry Pi has set the system clock from the real-time clock or the NTP server:
-```bash
-date
-```
-
-- If the date is not correct, set the date and time on the Pi again:
-```bash
-date -s "17 MAR 2024 13:00:00"
-```
-
-- Synchronise the system clock with the NTP service:
-```bash
-ntpdate -u ${ntp_ip_address}
-```
-
-- Synchronise the hardware clock with the system clock, this will set the correct time on th RTC module:
-```bash
-hwclock -w
-```
-
 ### Install Standard System Tools
 
 ```bash
