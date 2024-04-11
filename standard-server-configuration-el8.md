@@ -367,9 +367,9 @@ dnf -y update
 dnf -y remove python3-perf kernel-tools
 ```
 
-- Install the vim and wget packages:
+- Install the wget package:
 ```bash
-dnf -y install vim wget
+dnf -y install wget
 ```
 
 ### Configure NTP and the Real-Time Clock
