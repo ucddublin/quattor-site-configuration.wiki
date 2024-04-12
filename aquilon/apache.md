@@ -4,9 +4,9 @@
 ```bash
 # As 'root' user
 if_name="eth0"
-aq_ip_address=$(ip -f inet a show dev ${if_name} | grep inet | awk {'print $2'} | cut -d '/' -f 1)
-net_address=$(ipcalc -n $(ip -f inet a show dev ${if_name} | grep inet | awk {'print $2'}) | sed 's/NETWORK=//')
-net_prefix=$(ipcalc -p $(ip -f inet a show dev ${if_name} | grep inet | awk {'print $2'}) | sed 's/PREFIX=//')
+aq_ip_address=$(ip -f inet a show dev ${if_name} | grep inet | awk '{print $2}' | cut -d '/' -f 1)
+net_address=$(ipcalc -n $(ip -f inet a show dev ${if_name} | grep inet | awk '{print $2}') | sed 's/NETWORK=//')
+net_prefix=$(ipcalc -p $(ip -f inet a show dev ${if_name} | grep inet | awk '{print $2}') | sed 's/PREFIX=//')
 domain_name="example.net"
 ```
 

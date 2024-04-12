@@ -98,7 +98,7 @@ ssh -i ~/.ssh/id_rsa root@192.168.1.102
 ```bash
 # As 'root' user
 if_name="eth0"
-aq_ip_address=$(ip -f inet a show dev ${if_name} | grep inet | awk {'print $2'} | cut -d '/' -f 1)
+aq_ip_address=$(ip -f inet a show dev ${if_name} | grep inet | awk '{print $2}' | cut -d '/' -f 1)
 ```
 
 - Initialise the database:

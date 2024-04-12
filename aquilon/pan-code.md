@@ -7,9 +7,9 @@
 # As 'kay' user
 # Server networking
 if_name="eth0"
-aq_ip_address=$(ip -f inet a show dev ${if_name} | grep inet | awk {'print $2'} | cut -d '/' -f 1)
-net_address=$(ipcalc -n $(ip -f inet a show dev ${if_name} | grep inet | awk {'print $2'}) | sed 's/NETWORK=//')
-net_prefix=$(ipcalc -p $(ip -f inet a show dev ${if_name} | grep inet | awk {'print $2'}) | sed 's/PREFIX=//')
+aq_ip_address=$(ip -f inet a show dev ${if_name} | grep inet | awk '{print $2}' | cut -d '/' -f 1)
+net_address=$(ipcalc -n $(ip -f inet a show dev ${if_name} | grep inet | awk '{print $2}') | sed 's/NETWORK=//')
+net_prefix=$(ipcalc -p $(ip -f inet a show dev ${if_name} | grep inet | awk '{print $2}') | sed 's/PREFIX=//')
 gw_address=${net_address%.*}.1
 
 # Domain name
@@ -17,7 +17,7 @@ domain_name="example.net"
 
 # Configure your DNS hostname and IP address as appropriate, this example uses the infrastructure server
 dns_hostname="dns.${domain_name}"
-dns_ip_address=$(grep -m 1 nameserver /etc/resolv.conf | awk {'print $2'})
+dns_ip_address=$(grep -m 1 nameserver /etc/resolv.conf | awk '{print $2}')
 
 # Configure your NTP hostname and IP address as appropriate, this example uses the infrastructure server
 ntp_hostname="ntp.${domain_name}"
@@ -76,7 +76,7 @@ git commit -m "Replace hostname and IP address placeholders with real hostnames 
 - Add the SSH public key for `kay` (the default admin) to the `keys-and-config` template:
 ```bash
 # As 'kay' user
-key=$(head -n 1 ~/.ssh/authorized_keys | awk {'print $1" "$2'})
+key=$(head -n 1 ~/.ssh/authorized_keys | awk '{print $1" "$2}')
 sed -i "s?kayKEYKEYKEYKEY?${key}?g" common/core/accounts/keys-and-config.pan
 ```
 

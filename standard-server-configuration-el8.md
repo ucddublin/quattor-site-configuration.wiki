@@ -94,8 +94,8 @@ ip route
 # Use the correct IP address for the server that you are configuring
 if_name="eth0"
 correct_ip_address="192.168.1.101"
-wrong_ip_address=$(ip -f inet a show dev ${if_name} | grep inet | awk {'print $2'} | cut -d '/' -f 1)
-net_prefix=$(ipcalc -p $(ip -f inet a show dev ${if_name} | grep inet | awk {'print $2'}) | sed 's/PREFIX=//')
+wrong_ip_address=$(ip -f inet a show dev ${if_name} | grep inet | awk '{print $2}' | cut -d '/' -f 1)
+net_prefix=$(ipcalc -p $(ip -f inet a show dev ${if_name} | grep inet | awk '{print $2}') | sed 's/PREFIX=//')
 
 ip addr del ${wrong_ip_address}/${net_prefix} dev ${if_name}
 ip addr add ${correct_ip_address}/${net_prefix} brd + dev ${if_name}
@@ -122,10 +122,10 @@ dnf -y install ipcalc
 ```bash
 # Server networking
 if_name="eth0"
-ip_address=$(ip -f inet a show dev ${if_name} | grep inet | awk {'print $2'} | cut -d '/' -f 1)
-net_address=$(ipcalc -n $(ip -f inet a show dev ${if_name} | grep inet | awk {'print $2'}) | sed 's/NETWORK=//')
-net_prefix=$(ipcalc -p $(ip -f inet a show dev ${if_name} | grep inet | awk {'print $2'}) | sed 's/PREFIX=//')
-subnet_mask=$(ipcalc -m $(ip -f inet a show dev ${if_name} | grep inet | awk {'print $2'}) | sed 's/NETMASK=//')
+ip_address=$(ip -f inet a show dev ${if_name} | grep inet | awk '{print $2}' | cut -d '/' -f 1)
+net_address=$(ipcalc -n $(ip -f inet a show dev ${if_name} | grep inet | awk '{print $2}') | sed 's/NETWORK=//')
+net_prefix=$(ipcalc -p $(ip -f inet a show dev ${if_name} | grep inet | awk '{print $2}') | sed 's/PREFIX=//')
+subnet_mask=$(ipcalc -m $(ip -f inet a show dev ${if_name} | grep inet | awk '{print $2}') | sed 's/NETMASK=//')
 gw_address=${ip_address%.*}.1
 brd_address=${ip_address%.*}.255
 
@@ -177,7 +177,7 @@ EOF
 
 - Configure the network interface:
 ```bash
-mac_address=$(ip link show ${if_name} | grep link/ether | awk {'print $2'})
+mac_address=$(ip link show ${if_name} | grep link/ether | awk '{print $2}')
 
 cat << EOF > /etc/sysconfig/network-scripts/ifcfg-${if_name}
 ONBOOT=yes

@@ -30,11 +30,11 @@ yum -y install bind dhcp
 ```bash
 # Server networking
 if_name="eth0"
-dns_ip_address=$(ip -f inet a show dev ${if_name} | grep inet | awk {'print $2'} | cut -d '/' -f 1)
-dns_mac_address=$(ip link show ${if_name} | grep link/ether | awk {'print $2'})
-net_address=$(ipcalc -n $(ip -f inet a show dev ${if_name} | grep inet | awk {'print $2'}) | sed 's/NETWORK=//')
-net_prefix=$(ipcalc -p $(ip -f inet a show dev ${if_name} | grep inet | awk {'print $2'}) | sed 's/PREFIX=//')
-subnet_mask=$(ipcalc -m $(ip -f inet a show dev ${if_name} | grep inet | awk {'print $2'}) | sed 's/NETMASK=//')
+dns_ip_address=$(ip -f inet a show dev ${if_name} | grep inet | awk '{print $2}' | cut -d '/' -f 1)
+dns_mac_address=$(ip link show ${if_name} | grep link/ether | awk '{print $2}')
+net_address=$(ipcalc -n $(ip -f inet a show dev ${if_name} | grep inet | awk '{print $2}') | sed 's/NETWORK=//')
+net_prefix=$(ipcalc -p $(ip -f inet a show dev ${if_name} | grep inet | awk '{print $2}') | sed 's/PREFIX=//')
+subnet_mask=$(ipcalc -m $(ip -f inet a show dev ${if_name} | grep inet | awk '{print $2}') | sed 's/NETMASK=//')
 gw_address=${net_address%.*}.1
 
 # Aquilon server (use the correct IP and MAC addresses)
@@ -45,16 +45,16 @@ aq_mac_address="01:23:45:67:89:ab"
 domain_name="example.net"
 
 # Parameters for name resolution
-net_id=$(echo $net_address | awk -F. {'print $1"."$2"."$3'})
-reverse_net_id=$(echo $net_address | awk -F. {'print $3"."$2"."$1'})
-zone=$(echo ${domain_name} | awk -F. {'print $1'})
+net_id=$(echo $net_address | awk -F. '{print $1"."$2"."$3}')
+reverse_net_id=$(echo $net_address | awk -F. '{print $3"."$2"."$1}')
+zone=$(echo ${domain_name} | awk -F. '{print $1}')
 reverse_zone="${reverse_net_id}.in-addr.arpa"
 
 # Server IP addresses
-dns_ip_final_octet=$(echo $dns_ip_address | awk -F. {'print $4'})
-gw_ip_final_octet=$(echo $gw_address | awk -F. {'print $4'})
+dns_ip_final_octet=$(echo $dns_ip_address | awk -F. '{print $4}')
+gw_ip_final_octet=$(echo $gw_address | awk -F. '{print $4}')
 aq_ip_address="${net_id}.102"
-aq_ip_final_octet=$(echo $aq_ip_address | awk -F. {'print $4'})
+aq_ip_final_octet=$(echo $aq_ip_address | awk -F. '{print $4}')
 ```
 
 - Open a `vim` session, paste this patch into it and save it as `named.conf.diff`:
