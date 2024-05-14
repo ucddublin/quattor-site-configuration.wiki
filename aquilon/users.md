@@ -9,6 +9,12 @@ kerberos_realm="EXAMPLE.NET"
 
 ## Finalise the Configuration of the Aquilon User
 
+- Delete some accounts that were created by default when the aquilon database was instantiated (we will be using the uid/gid these accounts use):
+```bash
+aq del_user --username otheruser
+aq del_user --username orphantestuser
+```
+
 - Add the `aquilon` user to the Aquilon configuration data base:
 ```bash
 # As 'aquilon' user
